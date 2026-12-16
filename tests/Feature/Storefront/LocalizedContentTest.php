@@ -8,6 +8,7 @@ use App\Models\ProductImage;
 use App\Models\ProductVariant;
 use App\Models\StorefrontPage;
 use App\Models\User;
+use Illuminate\Support\Facades\Storage;
 
 it('renders translated categories, products, image text, and variant options', function () {
     $category = Category::create([
@@ -101,6 +102,9 @@ it('renders translated categories, products, image text, and variant options', f
 });
 
 it('renders the home hero and promotion translations from their existing sources', function () {
+    Storage::fake('public');
+    Storage::disk('public')->put('banners/hero.jpg', 'hero image');
+
     $homePage = StorefrontPage::create([
         'slug' => 'home',
         'title' => 'Home',
@@ -201,6 +205,11 @@ it('renders the home hero and promotion translations from their existing sources
 
     $this->get(route('home'))
         ->assertOk()
+        ->assertSee('class="hero-section hero-slider"', false)
+        ->assertSee('data-banner-id=', false)
+        ->assertSee('--hero-background-image: url(', false)
+        ->assertSee('/storage/banners/hero.jpg', false)
+        ->assertDontSee('class="hero-visual"', false)
         ->assertSee('data-storefront-content-ar="بانر الواجهة"', false)
         ->assertSee('data-storefront-content-en="ELEVATE YOUR EVERYDAY STYLE."', false)
         ->assertSee('data-storefront-content-ar="ارتقِ بأناقتك اليومية."', false)
@@ -208,9 +217,9 @@ it('renders the home hero and promotion translations from their existing sources
         ->assertSee('data-storefront-content-ar="اكتشف مجموعة تعبر عن أسلوبك."', false)
         ->assertSee('data-storefront-content-ar="تسوق المجموعة"', false)
         ->assertSee('href="/products?source=everyday-style" class="promotion-button"', false)
-        ->assertSee('class="promotion-banner has-background-image"', false)
-        ->assertSee('class="promotion-background-image"', false)
+        ->assertSee('class="promotion-section has-background-image"', false)
         ->assertSee('/storage/banners/everyday-style.jpg', false)
+        ->assertDontSee('class="promotion-background-image"', false)
         ->assertSee('data-storefront-content-ar="تسوق حسب التصنيف"', false)
         ->assertSee('data-storefront-content-ar="محفظة جلدية"', false)
         ->assertSee('data-storefront-alt-ar="محفظة جلدية أنيقة"', false)

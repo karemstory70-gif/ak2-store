@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Models\StorefrontPage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 
 class HomeController extends Controller
 {
@@ -54,10 +55,16 @@ class HomeController extends Controller
                 ->where('is_active', true)
                 ->where(fn ($query) => $query->whereNull('starts_at')->orWhere('starts_at', '<=', $now))
                 ->where(fn ($query) => $query->whereNull('ends_at')->orWhere('ends_at', '>=', $now))
+                ->whereNotNull('title')
+                ->where('title', '!=', '')
+                ->whereNotNull('image_path')
+                ->where('image_path', '!=', '')
                 ->orderBy('sort_order')
+                ->orderBy('id')
                 ->get()
+                ->filter(fn (Banner $banner): bool => Storage::disk('public')->exists($banner->image_path))
                 ->groupBy('placement')
-                ->map(fn ($placementBanners) => $placementBanners->first());
+                ->map(fn ($placementBanners) => $placementBanners->values());
         }
 
         $page = Schema::hasTable((new StorefrontPage)->getTable())
@@ -78,8 +85,9 @@ class HomeController extends Controller
             'categories' => $categories,
             'featuredProducts' => $featuredProducts,
             'newArrivals' => $newArrivals,
-            'heroBanner' => $banners->get('homepage_hero'),
-            'promotionBanner' => $banners->get('homepage_promotion'),
+            'heroBanners' => $banners->get('homepage_hero', collect()),
+            'heroBanner' => $banners->get('homepage_hero', collect())->first(),
+            'promotionBanner' => $banners->get('homepage_promotion', collect())->first(),
         ]);
     }
 }

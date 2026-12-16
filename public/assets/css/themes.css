@@ -86,7 +86,7 @@ html[data-theme="dark"] .brand-logo {
 }
 
 /* Home page */
-html[data-theme="light"] .hero-section {
+html[data-theme="light"] .hero-section:not(.has-background-image) {
     background:
         radial-gradient(circle at 75% 45%, rgba(212, 175, 55, 0.12), transparent 35%),
         linear-gradient(115deg, #f8f9fc, #eaf1f8);
@@ -115,11 +115,19 @@ html[data-theme="light"] .newsletter-content h2 {
     color: var(--ak2-text-primary);
 }
 
+html[data-theme="light"] .hero-slider .hero-content h1 {
+    color: var(--ak2-gold);
+}
+
 html[data-theme="light"] .hero-content > p,
 html[data-theme="light"] .section-heading p,
 html[data-theme="light"] .category-content p,
 html[data-theme="light"] .promotion-content p,
 html[data-theme="light"] .newsletter-content > p {
+    color: var(--ak2-text-secondary);
+}
+
+html[data-theme="light"] .hero-slider .hero-content > p {
     color: var(--ak2-text-secondary);
 }
 
@@ -165,8 +173,7 @@ html[data-theme="light"] .category-content p {
     color: var(--ak2-text-secondary);
 }
 
-html[data-theme="light"] .featured-section,
-html[data-theme="light"] .promotion-section {
+html[data-theme="light"] .featured-section {
     background: #f8f9fc;
 }
 
@@ -185,14 +192,13 @@ html[data-theme="light"] .product-action {
     border-color: var(--ak2-border-accent);
 }
 
-html[data-theme="light"] .promotion-banner {
+html[data-theme="light"] .promotion-section:not(.has-background-image) {
     background:
         radial-gradient(circle at 85% 50%, rgba(212, 175, 55, 0.16), transparent 35%),
         linear-gradient(115deg, #edf2f8, #ffffff);
-    border-color: var(--ak2-border-accent);
 }
 
-html[data-theme="light"] .promotion-banner.has-background-image::before {
+html[data-theme="light"] .promotion-section.has-background-image::before {
     background: rgba(255, 255, 255, 0.72);
 }
 

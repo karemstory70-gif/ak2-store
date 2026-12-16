@@ -68,7 +68,117 @@
 
     @if (($homeSections['hero']['is_active'] ?? true))
     <!-- Hero Section -->
-    <section class="hero-section">
+    @if ($heroBanners->isNotEmpty())
+        @php
+            $heroBannerCount = $heroBanners->count();
+        @endphp
+        <section
+            class="hero-section hero-slider"
+            data-banner-slider
+            aria-roledescription="carousel"
+            aria-label="Featured banners"
+            data-storefront-aria-label-en="Featured banners"
+            data-storefront-aria-label-ar="البانرات المميزة"
+        >
+            @foreach ($heroBanners as $sliderBanner)
+                @php
+                    $sliderTitleArabic = data_get($sliderBanner->translations, 'ar.title') ?: $sliderBanner->title;
+                    $sliderSubtitleArabic = data_get($sliderBanner->translations, 'ar.subtitle') ?: $sliderBanner->subtitle;
+                    $sliderButtonArabic = data_get($sliderBanner->translations, 'ar.button_text') ?: $sliderBanner->button_text;
+                    $sliderAltArabic = data_get($sliderBanner->translations, 'ar.alt_text') ?: $sliderBanner->alt_text ?: $sliderBanner->title;
+                @endphp
+                <article
+                    class="hero-slide{{ $loop->first ? ' is-active' : '' }}"
+                    data-banner-slide
+                    data-banner-id="{{ $sliderBanner->id }}"
+                    data-banner-image-url="{{ Storage::disk('public')->url($sliderBanner->image_path) }}"
+                    @if (filled($sliderBanner->mobile_image_path))
+                        data-banner-mobile-image-url="{{ Storage::disk('public')->url($sliderBanner->mobile_image_path) }}"
+                    @endif
+                    role="group"
+                    aria-roledescription="slide"
+                    aria-hidden="{{ $loop->first ? 'false' : 'true' }}"
+                    aria-label="Slide {{ $loop->iteration }} of {{ $heroBannerCount }}: {{ $sliderBanner->alt_text ?: $sliderBanner->title }}"
+                    data-storefront-aria-label-en="Slide {{ $loop->iteration }} of {{ $heroBannerCount }}: {{ $sliderBanner->alt_text ?: $sliderBanner->title }}"
+                    data-storefront-aria-label-ar="الشريحة {{ $loop->iteration }} من {{ $heroBannerCount }}: {{ $sliderAltArabic }}"
+                    @if ($loop->first)
+                        style="--hero-background-image: url('{{ Storage::disk('public')->url($sliderBanner->image_path) }}')"
+                    @endif
+                >
+                    <div class="container hero-container">
+                        <div class="hero-content">
+                            <h1
+                                data-storefront-content-en="{{ $sliderBanner->title }}"
+                                data-storefront-content-ar="{{ $sliderTitleArabic }}"
+                            >{{ $sliderBanner->title }}</h1>
+                            @if (filled($sliderBanner->subtitle))
+                                <p
+                                    data-storefront-content-en="{{ $sliderBanner->subtitle }}"
+                                    data-storefront-content-ar="{{ $sliderSubtitleArabic }}"
+                                >{{ $sliderBanner->subtitle }}</p>
+                            @endif
+                            @if (filled($sliderBanner->button_text))
+                                <a href="{{ $sliderBanner->button_url ?: route('products.index') }}" class="hero-button">
+                                    <span
+                                        data-storefront-content-en="{{ $sliderBanner->button_text }}"
+                                        data-storefront-content-ar="{{ $sliderButtonArabic }}"
+                                    >{{ $sliderBanner->button_text }}</span>
+                                    <span aria-hidden="true">→</span>
+                                </a>
+                            @endif
+                        </div>
+                    </div>
+                </article>
+            @endforeach
+
+            @if ($heroBannerCount > 1)
+                <div class="container hero-slider-controls">
+                    <button
+                        type="button"
+                        class="hero-slider-arrow"
+                        data-banner-previous
+                        aria-label="Previous banner"
+                        data-storefront-aria-label-en="Previous banner"
+                        data-storefront-aria-label-ar="البانر السابق"
+                    ><span aria-hidden="true">←</span></button>
+                    <div class="hero-slider-indicators" role="group" aria-label="Choose a banner">
+                        @foreach ($heroBanners as $index => $sliderBanner)
+                            <button
+                                type="button"
+                                class="hero-slider-dot{{ $loop->first ? ' is-active' : '' }}"
+                                data-banner-indicator
+                                data-banner-index="{{ $index }}"
+                                aria-label="Go to banner {{ $loop->iteration }}"
+                                data-storefront-aria-label-en="Go to banner {{ $loop->iteration }}"
+                                data-storefront-aria-label-ar="انتقل إلى البانر {{ $loop->iteration }}"
+                                aria-current="{{ $loop->first ? 'true' : 'false' }}"
+                            ></button>
+                        @endforeach
+                    </div>
+                    <button
+                        type="button"
+                        class="hero-slider-arrow"
+                        data-banner-next
+                        aria-label="Next banner"
+                        data-storefront-aria-label-en="Next banner"
+                        data-storefront-aria-label-ar="البانر التالي"
+                    ><span aria-hidden="true">→</span></button>
+                </div>
+            @endif
+        </section>
+
+        @if ($heroBannerCount > 1)
+            @push('scripts')
+                <script src="{{ asset('assets/js/banner-slider.js') }}" defer></script>
+            @endpush
+        @endif
+    @else
+    <section
+        class="hero-section{{ $heroImagePath ? ' has-background-image' : '' }}"
+        @if ($heroImagePath)
+            style="background-image: url('{{ Storage::disk('public')->url($heroImagePath) }}')"
+        @endif
+    >
 
         <div class="container hero-container">
 
@@ -121,35 +231,12 @@
                     </a>
                 @endif
 
-                <div class="hero-indicators">
-                    <span class="active"></span>
-                    <span></span>
-                    <span></span>
-                </div>
-
-            </div>
-
-            <div class="hero-visual">
-                @if ($heroImagePath)
-                    <img
-                        src="{{ Storage::disk('public')->url($heroImagePath) }}"
-                    alt="{{ $heroBanner?->alt_text ?? $page?->heading ?? 'AK2 fashion collection' }}"
-                    data-storefront-alt-en="{{ $heroBanner?->alt_text ?? $page?->heading ?? 'AK2 fashion collection' }}"
-                    data-storefront-alt-ar="{{ data_get($heroBanner?->translations, 'ar.alt_text') ?: data_get($page?->translations, 'ar.heading') ?: ($heroBanner?->alt_text ?? $page?->heading ?? 'AK2 fashion collection') }}"
-                        loading="eager"
-                        style="width: 100%; height: 100%; object-fit: cover;"
-                    >
-                @else
-                    <div class="hero-image-placeholder">
-                        <span>AK2</span>
-                        <p data-i18n="home-image-placeholder">YOUR NEXT LOOK STARTS HERE</p>
-                    </div>
-                @endif
             </div>
 
         </div>
 
     </section>
+    @endif
     @endif
 
     <!-- Shop By Category -->
@@ -340,12 +427,20 @@
 
     <!-- Promotional Banner -->
     @if (($homeSections['promotion']['is_active'] ?? true))
-    <section class="promotion-section">
+    @php
+        $promotionSection = $homeSections['promotion'] ?? [];
+        $promotionImagePath = $promotionSection['image_path'] ?? $promotionBanner?->image_path;
+    @endphp
+    <section
+        class="promotion-section{{ $promotionImagePath ? ' has-background-image' : '' }}"
+        @if ($promotionImagePath)
+            style="background-image: url('{{ Storage::disk('public')->url($promotionImagePath) }}')"
+        @endif
+    >
 
         <div class="container">
 
             @php
-                $promotionSection = $homeSections['promotion'] ?? [];
                 $promotionEyebrow = $promotionSection['eyebrow'] ?? 'AK2 EXCLUSIVE OFFER';
                 $promotionHeading = $promotionSection['heading'] ?? $promotionBanner?->title ?? 'ELEVATE YOUR EVERYDAY STYLE.';
                 $promotionBody = $promotionSection['body'] ?? $promotionBanner?->subtitle ?? 'Discover your next favorite look. Explore our latest fashion collections and find the style that represents you.';
@@ -376,41 +471,31 @@
                 $promotionHeadingText = $storefrontText($promotionHeading, $promotionHeadingArabic);
                 $promotionBodyText = $storefrontText($promotionBody, $promotionBodyArabic);
                 $promotionCtaText = $storefrontText($promotionCtaText, $promotionCtaArabic);
-                $promotionImagePath = $promotionSection['image_path'] ?? $promotionBanner?->image_path;
-                $promotionImageAlt = $promotionBanner?->alt_text ?? $promotionBanner?->title ?? 'AK2 promotion';
-                $promotionImageAltArabic = data_get($promotionBanner?->translations, 'ar.alt_text')
-                    ?: data_get($promotionBanner?->translations, 'ar.title')
-                    ?: $promotionImageAlt;
             @endphp
-            <div class="promotion-banner{{ $promotionImagePath ? ' has-background-image' : '' }}">
-                @if ($promotionImagePath)
-                    <img class="promotion-background-image" src="{{ Storage::disk('public')->url($promotionImagePath) }}" alt="{{ $promotionImageAlt }}" data-storefront-alt-en="{{ $promotionImageAlt }}" data-storefront-alt-ar="{{ $promotionImageAltArabic }}" loading="lazy">
-                @endif
-                <div class="promotion-content">
-                    <span class="promotion-eyebrow" data-storefront-content-en="{{ $promotionEyebrowText['en'] }}" data-storefront-content-ar="{{ $promotionEyebrowText['ar'] }}">{{ $promotionEyebrowText['en'] }}</span>
-                    <h2 data-storefront-content-en="{{ $promotionHeadingText['en'] }}" data-storefront-content-ar="{{ $promotionHeadingText['ar'] }}">{{ $promotionHeadingText['en'] }}</h2>
-                    <p data-storefront-content-en="{{ $promotionBodyText['en'] }}" data-storefront-content-ar="{{ $promotionBodyText['ar'] }}">{{ $promotionBodyText['en'] }}</p>
-                    @if (($homeSections['promotion']['cta_url'] ?? null) || $promotionBanner?->button_url || ! $promotionBanner)
-                        <a href="{{ $homeSections['promotion']['cta_url'] ?? $promotionBanner?->button_url ?? route('products.index') }}" class="promotion-button">
-                            <span data-storefront-content-en="{{ $promotionCtaText['en'] }}" data-storefront-content-ar="{{ $promotionCtaText['ar'] }}">{{ $promotionCtaText['en'] }}</span>
-                            <span>→</span>
-                        </a>
-                    @endif
-                </div>
+                <div class="promotion-banner">
+                    <div class="promotion-content">
+                        <span class="promotion-eyebrow" data-storefront-content-en="{{ $promotionEyebrowText['en'] }}" data-storefront-content-ar="{{ $promotionEyebrowText['ar'] }}">{{ $promotionEyebrowText['en'] }}</span>
+                        <h2 data-storefront-content-en="{{ $promotionHeadingText['en'] }}" data-storefront-content-ar="{{ $promotionHeadingText['ar'] }}">{{ $promotionHeadingText['en'] }}</h2>
+                        <p data-storefront-content-en="{{ $promotionBodyText['en'] }}" data-storefront-content-ar="{{ $promotionBodyText['ar'] }}">{{ $promotionBodyText['en'] }}</p>
+                        @if (($homeSections['promotion']['cta_url'] ?? null) || $promotionBanner?->button_url || ! $promotionBanner)
+                            <a href="{{ $homeSections['promotion']['cta_url'] ?? $promotionBanner?->button_url ?? route('products.index') }}" class="promotion-button">
+                                <span data-storefront-content-en="{{ $promotionCtaText['en'] }}" data-storefront-content-ar="{{ $promotionCtaText['ar'] }}">{{ $promotionCtaText['en'] }}</span>
+                                <span>→</span>
+                            </a>
+                        @endif
+                    </div>
 
-                <div class="promotion-decoration">
-                    <span>AK2</span>
-                    <span data-i18n="style">STYLE</span>
-                    <span data-i18n="identity">IDENTITY</span>
-                </div>
+                    <div class="promotion-decoration">
+                        <span>AK2</span>
+                        <span data-i18n="style">STYLE</span>
+                        <span data-i18n="identity">IDENTITY</span>
+                    </div>
 
-                <div class="promotion-number">
-                    02
+                    <div class="promotion-number">
+                        02
+                    </div>
                 </div>
-
             </div>
-
-        </div>
 
     </section>
     @endif
